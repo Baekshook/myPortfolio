@@ -1,4 +1,10 @@
-const API_KEY = "89b2830e7e8f6b12565590fa56e98826";
+// OpenWeatherMap API 키
+// - 배포 시: index.html의 <head>에서 window.OPENWEATHER_API_KEY 를 먼저 정의하세요.
+// - 로컬 실행 시: 아래 플레이스홀더를 본인 키로 바꾸거나 window.OPENWEATHER_API_KEY 를 설정하세요.
+// - 실제 키는 저장소에 커밋하지 마세요.
+const API_KEY =
+  (typeof window !== "undefined" && window.OPENWEATHER_API_KEY) ||
+  "YOUR_OPENWEATHER_API_KEY";
 
 const introduceArray = [
   "안녕하세요! <br> 프론트엔드 개발자 Baekshook입니다.",
@@ -52,6 +58,12 @@ function onClickCloseModal() {
 
 navigator.geolocation.getCurrentPosition(
   (position) => {
+    if (!API_KEY || API_KEY === "YOUR_OPENWEATHER_API_KEY") {
+      // API 키가 설정되지 않은 경우 날씨 영역만 비워 두고 나머지 페이지는 정상 동작합니다.
+      console.info("OPENWEATHER_API_KEY가 설정되지 않아 날씨 정보를 건너뜁니다.");
+      return;
+    }
+
     const lat = position.coords.latitude;
     const lon = position.coords.longitude;
     const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
@@ -62,11 +74,17 @@ navigator.geolocation.getCurrentPosition(
         const cityTemp = document.querySelector(".cityTemp");
         const weatherIcon = document.querySelector(".weatherIcon");
 
+        if (!data || !data.main || !data.weather) {
+          console.warn("날씨 응답을 해석할 수 없습니다.", data);
+          return;
+        }
+
         cityTemp.innerText = data.name + ", " + parseInt(data.main.temp) + "℃";
         weatherIcon.src = `http://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
-      });
+      })
+      .catch((error) => console.warn("날씨 정보를 불러오지 못했습니다.", error));
   },
-  () => alert("Location access not allowed.")
+  () => console.warn("위치 권한이 거부되어 날씨 정보를 표시하지 않습니다.")
 );
 
 const projectDetail = {
